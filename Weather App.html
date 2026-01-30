@@ -1,0 +1,114 @@
+<html>
+    <head>
+        <title>Weather App</title>
+        <style>
+            body{
+                font-family:Arial;
+                background-color:#f4f1fa;
+                margin:0;
+                padding:0;
+                display:flex;
+                align-items:center;
+                flex-direction:column;
+                min-height:100vh;
+            }
+            header{
+                background-color:#504bae;
+                color:white;
+                width:100%;
+                text-align:center;
+                padding:20px;
+            }
+            .container{
+                background:white;
+                padding:25px;
+                margin:30px 0 0 0;
+                border-radius:10px;
+                width:90%;
+                max-width:400px;
+                text-align:center;
+                box-shadow:4px 4px 12px rgba(0,0,0,0.15);
+            }
+            input{
+                width:75%;
+                padding:10px;
+                border-radius:7px;
+                border:1px solid lightgray;
+                font-size:15px;
+            }
+            button{
+                padding:10px 15px;
+                border:none;
+                background-color:seagreen;
+                color:white;
+                border-radius:8px;
+                font-size:16px;
+                cursor:pointer;
+                margin-left:5px;
+            }
+            button:hover{
+                background-color:navy;
+            }
+            .result{
+                margin:20px 0 0 0;
+                font-size:15px;
+            }
+            </style>
+    </head>
+    <body>
+
+<header>
+    <h1>Weather App</h1>
+</header>
+
+<div class="container">
+    <input type="text" id="city" placeholder="Enter city name">
+    <button onclick="getWeather()">Get Weather</button>
+
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+async function getWeather() {
+    const city = document.getElementById("city").value.trim();
+    const result = document.getElementById("result");
+
+    if (!city) {
+        result.innerHTML = "<p style='color:red'>Enter a city name</p>";
+        return;
+    }
+
+    try {
+        // Step 1: Get latitude & longitude
+        const geoRes = await fetch(
+            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`
+        );
+        const geoData = await geoRes.json();
+
+        if (!geoData.results) {
+            throw new Error("City not found");
+        }
+
+        const { latitude, longitude, name, country } = geoData.results[0];
+
+        // Step 2: Get weather using coordinates
+        const weatherRes = await fetch(
+            `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`
+        );
+        const weatherData = await weatherRes.json();
+
+        const temp = weatherData.current_weather.temperature;
+        const wind = weatherData.current_weather.windspeed;
+
+        result.innerHTML = `
+            <h3>${name}, ${country}</h3>
+            <p><strong>Temperature:</strong> ${temp} °C</p>
+            <p><strong>Wind Speed:</strong> ${wind} km/h</p>
+        `;
+
+    } catch (error) {
+        result.innerHTML = "<p style='color:red'>City not found</p>";
+    }
+}
+</script>
+    </html>
